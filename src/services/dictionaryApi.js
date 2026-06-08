@@ -69,20 +69,54 @@ export async function fetchWordDefinition(word) {
 }
 
 /**
+ * Derive a human-readable label from an audio URL (e.g. hello-uk.mp3 → UK).
+ * @param {string} url
+ * @param {number} index
+ */
+function inferAudioLabel(url, index) {
+  const regionMatch = url.match(/-([a-z]{2})\.mp3/i);
+  if (regionMatch) {
+    return regionMatch[1].toUpperCase();
+  }
+  return `Pronunciation ${index + 1}`;
+}
+
+/**
  * @param {import('../types/dictionary').DictionaryEntry} entry
- * @returns {{ text: string | null, audioUrls: string[] }}
+ * @returns {{
+ *   phoneticTexts: string[],
+ *   phoneticItems: { text: string | null, audioUrl: string, label: string }[],
+ *   hasAudio: boolean,
+ * }}
  */
 export function extractPhonetics(entry) {
-  const texts = entry.phonetics
-    .map((p) => p.text)
-    .filter((text) => text && text.trim().length > 0);
+  const phoneticTexts = [
+    ...new Set(
+      (entry.phonetics || [])
+        .map((p) => p.text?.trim())
+        .filter((text) => text && text.length > 0)
+    ),
+  ];
 
-  const audioUrls = entry.phonetics
-    .map((p) => p.audio)
-    .filter((url) => url && url.trim().length > 0);
+  const seenUrls = new Set();
+  const phoneticItems = [];
+
+  for (const phonetic of entry.phonetics || []) {
+    const audioUrl = phonetic.audio?.trim();
+    if (!audioUrl || seenUrls.has(audioUrl)) {
+      continue;
+    }
+    seenUrls.add(audioUrl);
+    phoneticItems.push({
+      text: phonetic.text?.trim() || null,
+      audioUrl,
+      label: inferAudioLabel(audioUrl, phoneticItems.length),
+    });
+  }
 
   return {
-    text: texts[0] || null,
-    audioUrls: [...new Set(audioUrls)],
+    phoneticTexts,
+    phoneticItems,
+    hasAudio: phoneticItems.length > 0,
   };
 }

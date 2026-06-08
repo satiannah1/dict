@@ -1,11 +1,14 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { colors } from '../theme/colors';
+import { radius } from '../theme/spacing';
 
 export default function SearchBar({ initialValue = '', onSearch, isLoading }) {
   const [query, setQuery] = useState(initialValue);
   const [validationError, setValidationError] = useState('');
+  const [focused, setFocused] = useState(false);
 
   const handleSearch = () => {
     const trimmed = query.trim();
@@ -20,51 +23,66 @@ export default function SearchBar({ initialValue = '', onSearch, isLoading }) {
   return (
     <View style={styles.wrapper}>
       <View style={styles.row}>
-      <View style={styles.container}>
-        <Ionicons name="search" size={20} color={colors.textSecondary} style={styles.icon} />
-        <TextInput
-          style={styles.input}
-          placeholder="Search for a word..."
-          placeholderTextColor={colors.textSecondary}
-          value={query}
-          onChangeText={(text) => {
-            setQuery(text);
-            if (validationError) setValidationError('');
-          }}
-          onSubmitEditing={handleSearch}
-          returnKeyType="search"
-          autoCapitalize="none"
-          autoCorrect={false}
-          editable={!isLoading}
-          accessibilityLabel="Word search input"
-        />
-        {query.length > 0 && !isLoading ? (
-          <Pressable
-            onPress={() => {
-              setQuery('');
-              setValidationError('');
+        <View style={[styles.container, focused && styles.containerFocused]}>
+          <View style={styles.iconCircle}>
+            <Ionicons name="search" size={18} color={colors.primary} />
+          </View>
+          <TextInput
+            style={styles.input}
+            placeholder="Type a word to look up..."
+            placeholderTextColor={colors.textMuted}
+            value={query}
+            onChangeText={(text) => {
+              setQuery(text);
+              if (validationError) setValidationError('');
             }}
-            hitSlop={8}
-            accessibilityLabel="Clear search"
-          >
-            <Ionicons name="close-circle" size={20} color={colors.textSecondary} />
-          </Pressable>
-        ) : null}
-      </View>
+            onSubmitEditing={handleSearch}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
+            returnKeyType="search"
+            autoCapitalize="none"
+            autoCorrect={false}
+            editable={!isLoading}
+            accessibilityLabel="Word search input"
+          />
+          {query.length > 0 && !isLoading ? (
+            <Pressable
+              onPress={() => {
+                setQuery('');
+                setValidationError('');
+              }}
+              hitSlop={8}
+              accessibilityLabel="Clear search"
+            >
+              <Ionicons name="close-circle" size={20} color={colors.textMuted} />
+            </Pressable>
+          ) : null}
+        </View>
 
-      <Pressable
-        style={({ pressed }) => [
-          styles.button,
-          isLoading && styles.buttonDisabled,
-          pressed && !isLoading && styles.buttonPressed,
-        ]}
-        onPress={handleSearch}
-        disabled={isLoading}
-        accessibilityRole="button"
-        accessibilityLabel="Search"
-      >
-        <Ionicons name="arrow-forward" size={22} color="#fff" />
-      </Pressable>
+        <Pressable
+          onPress={handleSearch}
+          disabled={isLoading}
+          accessibilityRole="button"
+          accessibilityLabel="Search"
+        >
+          {({ pressed }) => (
+            <LinearGradient
+              colors={
+                isLoading
+                  ? [colors.textMuted, colors.textMuted]
+                  : pressed
+                    ? [colors.primaryDark, colors.primaryDark]
+                    : [colors.secondary, colors.accent]
+              }
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={[styles.button, isLoading && styles.buttonDisabled]}
+            >
+              <Ionicons name="arrow-forward" size={22} color="#fff" />
+            </LinearGradient>
+          )}
+        </Pressable>
+      </View>
 
       {validationError ? <Text style={styles.error}>{validationError}</Text> : null}
     </View>
@@ -73,44 +91,57 @@ export default function SearchBar({ initialValue = '', onSearch, isLoading }) {
 
 const styles = StyleSheet.create({
   wrapper: {
-    gap: 8,
+    flex: 1,
+    gap: 6,
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
   },
   container: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.surface,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: colors.border,
-    paddingHorizontal: 14,
-    minHeight: 52,
+    backgroundColor: colors.surfaceElevated,
+    borderRadius: radius.md,
+    borderWidth: 1.5,
+    borderColor: colors.borderLight,
+    paddingHorizontal: 10,
+    minHeight: 50,
   },
-  icon: {
-    marginRight: 10,
+  containerFocused: {
+    borderColor: colors.primary,
+    backgroundColor: colors.surface,
+  },
+  iconCircle: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: colors.primaryLight,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 8,
   },
   input: {
     flex: 1,
-    fontSize: 17,
+    fontSize: 16,
     color: colors.text,
-    paddingVertical: 12,
+    paddingVertical: 10,
   },
   button: {
-    backgroundColor: colors.primary,
-    width: 52,
-    height: 52,
-    borderRadius: 14,
+    width: 50,
+    height: 50,
+    borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  buttonPressed: {
-    backgroundColor: colors.primaryDark,
   },
   buttonDisabled: {
     opacity: 0.6,
   },
   error: {
     color: colors.error,
-    fontSize: 14,
-    marginTop: 4,
-   
+    fontSize: 13,
+    paddingHorizontal: 4,
+  },
+});

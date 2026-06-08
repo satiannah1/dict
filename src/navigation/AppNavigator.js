@@ -3,6 +3,7 @@ import { createDrawerNavigator } from '@react-navigation/drawer';
 import { Ionicons } from '@expo/vector-icons';
 import HomeScreen from '../screens/HomeScreen';
 import CustomDrawerContent from './CustomDrawerContent';
+import GradientHeader from '../components/GradientHeader';
 import { colors } from '../theme/colors';
 
 const Drawer = createDrawerNavigator();
@@ -12,12 +13,17 @@ export default function AppNavigator() {
     <Drawer.Navigator
       drawerContent={(props) => <CustomDrawerContent {...props} />}
       screenOptions={{
+        headerBackground: () => <GradientHeader />,
         headerStyle: {
-          backgroundColor: colors.primary,
+          elevation: 0,
+          shadowOpacity: 0,
+          borderBottomWidth: 0,
         },
         headerTintColor: '#fff',
         headerTitleStyle: {
-          fontWeight: '700',
+          fontWeight: '800',
+          fontSize: 18,
+          letterSpacing: 0.3,
         },
         drawerStyle: {
           backgroundColor: colors.drawerBg,
@@ -25,15 +31,18 @@ export default function AppNavigator() {
         },
         drawerActiveTintColor: '#fff',
         drawerInactiveTintColor: colors.drawerMuted,
+        drawerLabelStyle: {
+          fontWeight: '600',
+        },
       }}
     >
       <Drawer.Screen
         name="Home"
         component={HomeScreen}
         options={{
-          title: 'Dictionary',
+          title: 'LexiTech Dictionary',
           drawerIcon: ({ color, size }) => (
-            <Ionicons name="home-outline" size={size} color={color} />
+            <Ionicons name="book-outline" size={size} color={color} />
           ),
         }}
       />

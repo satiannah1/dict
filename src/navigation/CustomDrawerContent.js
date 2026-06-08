@@ -8,8 +8,11 @@ import {
 } from 'react-native';
 import { DrawerContentScrollView } from '@react-navigation/drawer';
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
+import BookIllustration from '../components/illustrations/BookIllustration';
 import { useSearchHistory } from '../context/SearchHistoryContext';
 import { colors } from '../theme/colors';
+import { radius, spacing } from '../theme/spacing';
 
 export default function CustomDrawerContent(props) {
   const { history, clearHistory } = useSearchHistory();
@@ -26,17 +29,27 @@ export default function CustomDrawerContent(props) {
       contentContainerStyle={styles.container}
       style={styles.drawer}
     >
-      <View style={styles.header}>
-        <Ionicons name="book" size={32} color="#fff" />
-        <Text style={styles.appName}>LexiTech Dictionary</Text>
+      <LinearGradient
+        colors={[colors.drawerBg, colors.drawerGradientEnd]}
+        style={styles.header}
+      >
+        <View style={styles.illustrationWrap}>
+          <BookIllustration width={120} height={96} />
+        </View>
+        <Text style={styles.appName}>LexiTech</Text>
+        <Text style={styles.appNameAccent}>Dictionary</Text>
         <Text style={styles.tagline}>Your pocket word reference</Text>
-      </View>
+      </LinearGradient>
 
       <View style={styles.section}>
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Search History</Text>
+          <View style={styles.sectionTitleRow}>
+            <Ionicons name="time-outline" size={16} color={colors.drawerMuted} />
+            <Text style={styles.sectionTitle}>Recent Searches</Text>
+          </View>
           {history.length > 0 ? (
-            <Pressable onPress={clearHistory} hitSlop={8}>
+            <Pressable onPress={clearHistory} hitSlop={8} style={styles.clearBtn}>
+              <Ionicons name="trash-outline" size={14} color={colors.accent} />
               <Text style={styles.clearText}>Clear</Text>
             </Pressable>
           ) : null}
@@ -44,9 +57,11 @@ export default function CustomDrawerContent(props) {
 
         {history.length === 0 ? (
           <View style={styles.emptyHistory}>
-            <Ionicons name="time-outline" size={40} color={colors.drawerMuted} />
+            <View style={styles.emptyIcon}>
+              <Ionicons name="search-outline" size={32} color={colors.drawerMuted} />
+            </View>
             <Text style={styles.emptyHistoryText}>
-              Your searched words will appear here.
+              Words you search will be saved here for quick access.
             </Text>
           </View>
         ) : (
@@ -54,7 +69,7 @@ export default function CustomDrawerContent(props) {
             data={history}
             keyExtractor={(item) => item}
             scrollEnabled={false}
-            renderItem={({ item }) => (
+            renderItem={({ item, index }) => (
               <Pressable
                 style={({ pressed }) => [
                   styles.historyItem,
@@ -62,13 +77,20 @@ export default function CustomDrawerContent(props) {
                 ]}
                 onPress={() => handleSelectWord(item)}
               >
-                <Ionicons name="search-outline" size={18} color={colors.drawerMuted} />
+                <View style={styles.historyNumber}>
+                  <Text style={styles.historyNumberText}>{index + 1}</Text>
+                </View>
                 <Text style={styles.historyWord}>{item}</Text>
-                <Ionicons name="chevron-forward" size={16} color={colors.drawerMuted} />
+                <Ionicons name="arrow-forward-circle" size={20} color={colors.drawerMuted} />
               </Pressable>
             )}
           />
         )}
+      </View>
+
+      <View style={styles.footer}>
+        <Ionicons name="heart" size={14} color={colors.accent} />
+        <Text style={styles.footerText}>Made by LexiTech Solutions</Text>
       </View>
     </DrawerContentScrollView>
   );
@@ -82,32 +104,47 @@ const styles = StyleSheet.create({
     flexGrow: 1,
   },
   header: {
-    padding: 24,
-    paddingTop: 48,
+    padding: spacing.lg,
+    paddingTop: spacing.xxl,
+    alignItems: 'center',
     borderBottomWidth: 1,
     borderBottomColor: 'rgba(255,255,255,0.1)',
-    marginBottom: 8,
+  },
+  illustrationWrap: {
+    marginBottom: spacing.sm,
+    opacity: 0.95,
   },
   appName: {
-    fontSize: 22,
+    fontSize: 26,
     fontWeight: '800',
     color: '#fff',
-    marginTop: 12,
+    letterSpacing: -0.5,
+  },
+  appNameAccent: {
+    fontSize: 22,
+    fontWeight: '600',
+    color: colors.accent,
+    marginTop: -2,
   },
   tagline: {
-    fontSize: 14,
+    fontSize: 13,
     color: colors.drawerMuted,
-    marginTop: 4,
+    marginTop: spacing.sm,
   },
   section: {
-    padding: 16,
+    padding: spacing.md,
     flex: 1,
   },
   sectionHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 12,
+    marginBottom: spacing.md,
+  },
+  sectionTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
   },
   sectionTitle: {
     fontSize: 13,
@@ -116,6 +153,11 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
     letterSpacing: 1,
   },
+  clearBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
   clearText: {
     fontSize: 13,
     color: colors.accent,
@@ -123,31 +165,68 @@ const styles = StyleSheet.create({
   },
   emptyHistory: {
     alignItems: 'center',
-    paddingVertical: 32,
-    gap: 12,
+    paddingVertical: spacing.xl,
+    gap: spacing.md,
+  },
+  emptyIcon: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: 'rgba(255,255,255,0.06)',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   emptyHistoryText: {
     fontSize: 14,
     color: colors.drawerMuted,
     textAlign: 'center',
-    paddingHorizontal: 16,
+    paddingHorizontal: spacing.md,
+    lineHeight: 21,
   },
   historyItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 14,
+    paddingVertical: 12,
     paddingHorizontal: 12,
-    borderRadius: 10,
+    borderRadius: radius.sm,
     gap: 12,
     marginBottom: 4,
+    backgroundColor: 'rgba(255,255,255,0.04)',
   },
   historyItemPressed: {
-    backgroundColor: 'rgba(255,255,255,0.08)',
+    backgroundColor: 'rgba(255,255,255,0.1)',
+  },
+  historyNumber: {
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    backgroundColor: 'rgba(255,255,255,0.1)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  historyNumberText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: colors.drawerMuted,
   },
   historyWord: {
     flex: 1,
     fontSize: 16,
     color: colors.drawerText,
     textTransform: 'capitalize',
+    fontWeight: '500',
+  },
+  footer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    padding: spacing.md,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255,255,255,0.08)',
+  },
+  footerText: {
+    fontSize: 12,
+    color: colors.drawerMuted,
   },
 });

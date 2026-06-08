@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { Keyboard, StyleSheet, Text, View } from 'react-native';
+import { Keyboard, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { fetchWordDefinition } from '../services/dictionaryApi';
 import { useSearchHistory } from '../context/SearchHistoryContext';
@@ -7,7 +7,11 @@ import SearchBar from '../components/SearchBar';
 import LoadingIndicator from '../components/LoadingIndicator';
 import ErrorMessage from '../components/ErrorMessage';
 import WordDetails from '../components/WordDetails';
+import EmptyStateHero from '../components/EmptyStateHero';
+import DecorativeBackground from '../components/DecorativeBackground';
 import { colors } from '../theme/colors';
+import { spacing } from '../theme/spacing';
+import { shadows } from '../theme/shadows';
 
 const ERROR_TITLES = {
   validation: 'Invalid Input',
@@ -52,7 +56,7 @@ export default function HomeScreen({ route }) {
       performSearch(wordFromDrawer);
       setSearchKey((k) => k + 1);
     }
-  }, [route.params?.searchWord, performSearch]);
+  }, [route.params?.searchWord, route.params?.timestamp, performSearch]);
 
   const renderContent = () => {
     if (status === 'loading') {
@@ -64,6 +68,7 @@ export default function HomeScreen({ route }) {
         <ErrorMessage
           title={ERROR_TITLES[status] || ERROR_TITLES.unknown_error}
           message={error.message}
+          variant={status}
           onRetry={lastQuery ? () => performSearch(lastQuery) : undefined}
         />
       );
@@ -73,67 +78,53 @@ export default function HomeScreen({ route }) {
       return <WordDetails entries={entries} />;
     }
 
-    return (
-      <View style={styles.emptyState}>
-        <Text style={styles.emptyTitle}>Dictionary</Text>
-        <Text style={styles.emptySubtitle}>
-          Search for any English word to see definitions, examples, and hear pronunciations.
-        </Text>
-      </View>
-    );
+    return <EmptyStateHero onSuggestionPress={performSearch} />;
   };
 
   return (
-    <SafeAreaView style={styles.safe} edges={['bottom']}>
-      <View style={styles.searchRow}>
-        <SearchBar
-          key={searchKey}
-          initialValue={route.params?.searchWord || lastQuery}
-          onSearch={performSearch}
-          isLoading={status === 'loading'}
-        />
+    <View style={styles.root}>
+      <DecorativeBackground />
+
+      <View style={styles.searchWrap}>
+        <View style={styles.searchCard}>
+          <SearchBar
+            key={searchKey}
+            initialValue={route.params?.searchWord || lastQuery}
+            onSearch={performSearch}
+            isLoading={status === 'loading'}
+          />
+        </View>
       </View>
-      <View style={styles.content}>{renderContent()}</View>
-    </SafeAreaView>
+
+      <SafeAreaView style={styles.safe} edges={['bottom']}>
+        <View style={styles.content}>{renderContent()}</View>
+      </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  safe: {
+  root: {
     flex: 1,
     backgroundColor: colors.background,
   },
-  searchRow: {
-    flexDirection: 'row',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    gap: 10,
-    backgroundColor: colors.background,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
+  searchWrap: {
+    paddingHorizontal: spacing.md,
+    marginTop: -18,
+    zIndex: 10,
+  },
+  searchCard: {
+    backgroundColor: colors.surface,
+    borderRadius: 18,
+    padding: spacing.sm,
+    ...shadows.strong,
+  },
+  safe: {
+    flex: 1,
   },
   content: {
     flex: 1,
-    paddingHorizontal: 16,
-    paddingTop: 8,
-  },
-  emptyState: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: 32,
-    paddingBottom: 80,
-  },
-  emptyTitle: {
-    fontSize: 28,
-    fontWeight: '800',
-    color: colors.primary,
-    marginBottom: 12,
-  },
-  emptySubtitle: {
-    fontSize: 16,
-    color: colors.textSecondary,
-    textAlign: 'center',
-    lineHeight: 24,
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.sm,
   },
 });
